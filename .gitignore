@@ -1,0 +1,27 @@
+# --- Sphinx dokumentace (generované výstupy) ---
+docs/_build/
+docs/build/
+
+# --- Python mezipaměť a virtuální prostředí ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# --- IDE a editory (VS Code, Thonny, PyCharm) ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Operační systém (Windows / macOS) ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Citlivé údaje / lokální konfigurace (pokud byste v budoucnu přidali Wi-Fi) ---
+secrets.py
+config_local.py
+.env
