@@ -7,13 +7,24 @@
 #   display.set_station("RADIO 1")
 #   display.set_song("Artist - Song")
 #   display.set_volume(7)                 # 0-15, bar shows for 3 s
+#   display.show_volume()                 # show the bar again without a change
 #   display.set_mode(display.MODE_FREQ)   # underlines the frequency
+#   display.set_scan(True)                # "SCANNING" instead of RDS
 #   display.clear_rds()                   # e.g. after retuning
 #   display.update()                      # call often (e.g. every 20 ms)
 
 from machine import Pin, SPI
 import framebuf
 from time import ticks_ms, ticks_diff, ticks_add, sleep_ms
+
+# --- Pins and settings ---
+PIN_SCK = 10
+PIN_MOSI = 11
+PIN_CE = 13
+PIN_DC = 3
+PIN_RST = 4
+SPI_ID = 1
+CONTRAST = 0x32         # 0x00-0x7F
 
 MODE_VOL = 0
 MODE_FREQ = 1
@@ -23,26 +34,33 @@ RDS_SHOW_MS = 5000      # time for a short RDS text
 SCROLL_PAUSE_MS = 1000  # pause before and after scrolling a long text
 SCROLL_MS_PER_PX = 40
 
+WIDTH = 84
+HEIGHT = 48
+
 
 # --- LCD driver ---
 class LCD(framebuf.FrameBuffer):
     def __init__(self):
-        self.spi = SPI(1, baudrate=4_000_000, sck=Pin(10), mosi=Pin(11))
-        self.ce = Pin(13, Pin.OUT, value=1)
-        self.dc = Pin(3, Pin.OUT)
-        rst = Pin(4, Pin.OUT)
-        self.buf = bytearray(84 * 48 // 8)
-        super().__init__(self.buf, 84, 48, framebuf.MONO_VLSB)
-        rst(0); sleep_ms(10); rst(1)                               # hardware reset
-        self.send(0, bytes([0x21, 0xB2, 0x04, 0x14, 0x20, 0x0C]))  # init, 0xB2 = contrast
+        self.spi = SPI(SPI_ID, baudrate=4_000_000, sck=Pin(PIN_SCK), mosi=Pin(PIN_MOSI))
+        self.ce = Pin(PIN_CE, Pin.OUT, value=1)
+        self.dc = Pin(PIN_DC, Pin.OUT)
+        rst = Pin(PIN_RST, Pin.OUT, value=0)    # hardware reset
+        self.buf = bytearray(WIDTH * HEIGHT // 8)
+        super().__init__(self.buf, WIDTH, HEIGHT, framebuf.MONO_VLSB)
+        sleep_ms(10)
+        rst(1)
+        # extended commands, contrast, temperature coefficient, bias 1:48,
+        # basic commands, normal display
+        self.send(0, bytes((0x21, 0x80 | CONTRAST, 0x04, 0x14, 0x20, 0x0C)))
 
     def send(self, data_mode, data):
-        self.dc(data_mode); self.ce(0)
+        self.dc(data_mode)
+        self.ce(0)
         self.spi.write(data)
         self.ce(1)
 
     def show(self):
-        self.send(0, bytes([0x40, 0x80]))  # go to x=0, y=0
+        self.send(0, b"\x40\x80")                # go to x=0, y=0
         self.send(1, self.buf)
 
 
@@ -51,6 +69,7 @@ SEGS = {"0": 0x3F, "1": 0x06, "2": 0x5B, "3": 0x4F, "4": 0x66,
         "5": 0x6D, "6": 0x7D, "7": 0x07, "8": 0x7F, "9": 0x6F, "-": 0x40}
 
 def big_text(d, s, x, y):
+    """Draw digits 10x16 px (12 px apart) and a 2 px dot; returns the end x."""
     for c in s:
         if c == ".":
             d.fill_rect(x, y + 14, 2, 2, 1)
@@ -75,6 +94,7 @@ station = ""
 song = ""
 volume = 0
 mode = MODE_VOL
+scanning = False
 volume_until = 0   # time when the volume bar hides
 show_song = False  # which RDS text is shown now
 rds_start = 0      # when the current RDS text started
@@ -108,6 +128,10 @@ def set_mode(m):
     if m == MODE_VOL:
         show_volume()  # make the switch visible
 
+def set_scan(on):
+    global scanning
+    scanning = on
+
 def clear_rds():
     global station, song, show_song, rds_start
     station = ""
@@ -117,24 +141,11 @@ def clear_rds():
 
 
 # --- Drawing ---
-def update():
+def _rds_line(now):
+    """Station and song take turns, a long text scrolls. Returns (text, x)."""
     global show_song, rds_start
-    d = lcd
-    now = ticks_ms()
-    d.fill(0)
-
-    # Frequency (biggest)
-    f = "---.-" if freq is None else "%d.%d" % (freq // 10, freq % 10)
-    width = len(f.replace(".", "")) * 12 + 4 + 25
-    x0 = (84 - width) // 2
-    x = big_text(d, f, x0, 0)
-    d.text("MHz", x + 1, 8, 1)
-    if mode == MODE_FREQ:
-        d.hline(x0, 18, x - 2 - x0, 1)            # underline = frequency is active
-
-    # RDS (medium): station and song take turns
     text = song if (show_song and song) or not station else station
-    over = len(text) * 8 - 84                     # pixels that don't fit
+    over = len(text) * 8 - WIDTH                  # pixels that don't fit
     t = ticks_diff(now, rds_start)
     # short text: fixed time, long text: pause + scroll to the end + pause
     duration = RDS_SHOW_MS if over <= 0 else 2 * SCROLL_PAUSE_MS + over * SCROLL_MS_PER_PX
@@ -144,10 +155,27 @@ def update():
         rds_start = now                           # restart (also repeats the scroll)
         t = 0
     if over <= 0:
-        d.text(text, -over // 2, 22, 1)           # centered
-    else:
-        shift = min(max(t - SCROLL_PAUSE_MS, 0) // SCROLL_MS_PER_PX, over)
-        d.text(text, -shift, 22, 1)
+        return text, -over // 2                   # centered
+    return text, -min(max(t - SCROLL_PAUSE_MS, 0) // SCROLL_MS_PER_PX, over)
+
+def update():
+    """Redraw the screen."""
+    d = lcd
+    now = ticks_ms()
+    d.fill(0)
+
+    # Frequency (biggest)
+    f = "---.-" if freq is None else "%d.%d" % (freq // 10, freq % 10)
+    width = len(f.replace(".", "")) * 12 + 4 + 25  # digits + dot + " MHz"
+    x0 = (WIDTH - width) // 2
+    x = big_text(d, f, x0, 0)
+    d.text("MHz", x + 1, 8, 1)
+    if mode == MODE_FREQ:
+        d.hline(x0, 18, x - 2 - x0, 1)            # underline = frequency is active
+
+    # RDS (medium), "SCANNING" during a scan
+    text, x = ("SCANNING", (WIDTH - 64) // 2) if scanning else _rds_line(now)
+    d.text(text, x, 22, 1)
 
     # Volume bar (smallest), only shortly after a change
     if ticks_diff(volume_until, now) > 0:
