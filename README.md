@@ -71,12 +71,12 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Hardware
 
-| Součástka | Model | Odkazy |
-| :-----:|:-----:| :---: |
-| Mikrokontrolér | Raspberry Pi Pico W | [Odkaz na datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-3-pico-w-datasheet.pdf) |
-| Rotační enkodér | Okystar KY-040 | [Odkaz na datasheet](https://okystar.com/wp-content/uploads/2017/08/OKY3431.pdf) |
-| FM tuner | Si4703 | [Odkaz na datasheet](https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/Si4703_datasheet.pdf) |
-| LCD displej | Displej z Nokia 5110 | [Odkaz na datasheet řadiče PCD8544](https://cdn.sparkfun.com/assets/b/1/b/e/f/Nokia5110.pdf) |
+| Součástka | Model |Kusů: | Odkazy |
+| :-----:|:-----:| :---: | :---: |
+| Mikrokontrolér | Raspberry Pi Pico W | 1 | [Odkaz na datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-3-pico-w-datasheet.pdf) |
+| Rotační enkodér | Okystar KY-040 | 1 | [Odkaz na datasheet](https://okystar.com/wp-content/uploads/2017/08/OKY3431.pdf) |
+| FM tuner | Si4703 | 1 | [Odkaz na datasheet](https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/Si4703_datasheet.pdf) |
+| LCD displej | Displej z Nokia 5110 | 1 | [Odkaz na datasheet řadiče PCD8544](https://cdn.sparkfun.com/assets/b/1/b/e/f/Nokia5110.pdf) |
 
 
 ## Základní popis fungování
