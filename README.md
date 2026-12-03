@@ -71,7 +71,7 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Hardware
 
-| Součástka | Model |Kusů: | Odkazy |
+| Součástka | Model |Kusů | Odkazy |
 | :-----:|:-----:| :---: | :---: |
 | Mikrokontrolér | Raspberry Pi Pico W | 1 | [Odkaz na datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-3-pico-w-datasheet.pdf) |
 | Rotační enkodér | Okystar KY-040 | 1 | [Odkaz na datasheet](https://okystar.com/wp-content/uploads/2017/08/OKY3431.pdf) |
