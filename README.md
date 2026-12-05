@@ -1,5 +1,5 @@
 # DE2_Projekt-FM_Receiver
-Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující na velmi krátkých vlnách (VKV). Je přeladitelný v celém pásmu CCIR (západní norma) 87,5 MHz až 108 MHz. Disponuje systémem doplňkových informací RDS (Radio Data System). K řízení je použitý jednodeskový počítač Raspberry Pi Pico.
+Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující na velmi krátkých vlnách (VKV). Je přeladitelný v celém pásmu CCIR (západní norma) 87,5 MHz až 108 MHz. Disponuje systémem doplňkových informací RDS (Radio Data System). K řízení je použitý mikrokontrolér Raspberry Pi Pico.
 
 ## Členové týmu
 - Marek Hostášek - SPI Displej 
@@ -29,6 +29,7 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ## Obsah
 - [Blokové schéma](#Blokové-schéma)
 - [Schéma](#Schéma)
+- [Dokumentace](#Dokumentace)
 - [I/O sekce](#IO-sekce)
 - [Hardware](#Hardware)
 - [Základní popis fungování](#Základní-popis-fungování)
@@ -40,6 +41,41 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Schéma
 ![Image of schematic](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/schematic.png)
+
+## Dokumentace
+Hlavní dokumentace projektu je generována za pomocí nástroje Sphinx. Dokumentace pokrývá všechny hlavní ovladače hardware a hlavní soubor main.py. Zdrojové kódy nástroje Sphinx se nachází v adresáři `docs/` (`index.rst`, `conf.py`).
+
+### Prerekvizity
+ - Python 3.8 nebo vyšší
+ - Závislosti dokumentace zmíněné v `docs/requirements.txt` 
+
+### Lokální kompilace dokumentace
+
+1. Naklonujte repozitář.
+2. (Nepovinné) Spusťte python virtuální prostředí:
+
+   ```bash
+   python -m venv .venv
+
+   # Windows:
+   .venv\Scripts\activate
+
+   # Linux / macOS:
+   source .venv/bin/activate
+   ```
+
+3. Nainstalujte závislosti:
+
+   ```bash
+   pip install -r docs/requirements.txt
+   ```
+
+4. Kompilujte dokumentaci pomocí příkazu:
+
+   ```bash
+   sphinx-build -b html docs docs/_build/html
+   ```
+
 
 ## I/O sekce
 
