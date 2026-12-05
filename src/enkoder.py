@@ -1,17 +1,19 @@
-# Rotary encoder KY-040 with button, interrupt driven - Raspberry Pi Pico W, MicroPython
-#
-#   enc = Encoder(clk=15, dt=14, sw=2)
-#   enc.read()      # clicks since the last call (+ right, - left)
-#   enc.button()    # SHORT, LONG or None; call often (e.g. every 20 ms)
-#
-# SHORT comes when the button is released before long_ms, LONG as soon as it
-# has been held for long_ms (it does not have to be released). After LONG,
-# a new press counts only once the button has been released.
+"""Interrupt-driven driver module for a KY-040 rotary encoder with push-button.
+
+Rotation is counted by pin interrupts, the button is caught by an interrupt
+and evaluated by polling :meth:`Encoder.button`.
+
+``SHORT`` is reported when the button is released before ``long_ms``, ``LONG``
+as soon as it has been held for ``long_ms`` (it does not have to be released).
+After ``LONG``, a new press counts only once the button has been released.
+"""
 
 from machine import Pin, disable_irq, enable_irq
 from time import ticks_ms, ticks_diff
 
+#: Returned by :meth:`Encoder.button` when the button was released before ``long_ms``.
 SHORT = 1
+#: Returned by :meth:`Encoder.button` once when the button has been held for ``long_ms``.
 LONG = 2
 
 # Transition (old state << 2 | new state) -> -1 / 0 / +1, state = (CLK << 1) | DT
@@ -19,7 +21,31 @@ _TABLE = (0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0)
 
 
 class Encoder:
+    """Rotary encoder KY-040 with button, driven by hardware interrupts.
+
+    Example::
+
+        enc = Encoder(clk=15, dt=14, sw=2)
+        clicks = enc.read()     # clicks since the last call (+ right, - left)
+        press = enc.button()    # SHORT, LONG or None; call often (e.g. every 20 ms)
+    """
+
     def __init__(self, clk, dt, sw, steps_per_click=4, debounce_ms=50, long_ms=2000):
+        """Initialize the encoder GPIO pins with pull-ups and attach interrupts.
+
+        :param clk: GPIO pin number connected to the CLK output.
+        :type clk: int
+        :param dt: GPIO pin number connected to the DT output.
+        :type dt: int
+        :param sw: GPIO pin number connected to the push-button switch (SW).
+        :type sw: int
+        :param steps_per_click: Number of quadrature transitions per mechanical detent.
+        :type steps_per_click: int
+        :param debounce_ms: Quiet time in milliseconds after which the button counts as released.
+        :type debounce_ms: int
+        :param long_ms: Time in milliseconds the button must be held to count as a long press.
+        :type long_ms: int
+        """
         self._clk = Pin(clk, Pin.IN, Pin.PULL_UP)
         self._dt = Pin(dt, Pin.IN, Pin.PULL_UP)
         self._sw = Pin(sw, Pin.IN, Pin.PULL_UP)
@@ -59,7 +85,11 @@ class Encoder:
         self._low_at = now
 
     def read(self):
-        """Clicks since the last call (+ right, - left)."""
+        """Return net rotation clicks since the last call and reset the counter.
+
+        :return: Number of clicks (positive for clockwise, negative for counter-clockwise).
+        :rtype: int
+        """
         irq = disable_irq()
         d = self._delta
         self._delta = 0
@@ -67,7 +97,17 @@ class Encoder:
         return d
 
     def button(self):
-        """SHORT, LONG or None, see the top of the file."""
+        """Poll the push-button and report short and long presses.
+
+        Must be called often (e.g. every 20 ms). A short press is reported on
+        release, a long press once as soon as the button has been held for
+        ``long_ms``; the release after a long press is silent. The press itself
+        is caught by an interrupt, so even a short tap made while the main loop
+        is busy is not lost.
+
+        :return: :data:`SHORT`, :data:`LONG` or ``None`` if nothing happened.
+        :rtype: int or None
+        """
         now = ticks_ms()
         held = not self._sw()
         result = None
