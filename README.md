@@ -44,10 +44,10 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 - [Blokové schéma](#Blokové-schéma)
 - [Schéma zapojení](#Schéma-zapojení)
 - [Flowchart programu](#Flowchart-programu)
+- [Základní popis fungování](#Základní-popis-fungování)
 - [Dokumentace](#Dokumentace)
 - [I/O sekce](#IO-sekce)
 - [Hardware](#Hardware)
-- [Základní popis fungování](#Základní-popis-fungování)
 - [Použité knihovny](#Použité-knihovny)
 - [Použité zdroje](#Použité-zdroje)
 
@@ -59,6 +59,16 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Flowchart programu
 ![Image of flowchart](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/chodProgramu.jpg)
+
+## Základní popis fungování
+Rozhlasový přijímač je vybaven LCD displejem a ovládá se pomocí rotačního enkodéru. Stiskem enkodéru je možné přepínat mezi dvěma režimy. Prvním z nich je regulace hlasitosti, druhým změna frekvence (s krokem 0,1 MHz). Na displeji se zobrazuje od shora dolů:
+- hlasitost
+- frekvence (MHz)
+- doplňkové informace (RDS) – střídavě název stanice a radiotext
+
+Audio výstup přijímače je řešen pomocí konektoru Jack 3,5 mm, přičemž kabel připojeného zařízení slouží současně jako anténa. K napájení celého zařízení slouží micro USB B kabel připojený do Raspberry Pi Pico, ze kterého jsou následně napájeny i ostatní moduly.
+
+Hlavní soubor skriptu (main.py) na začátku běhu inicializuje drivery FM přijímače a displeje. Poté se nastaví přerušení pro rotační enkodér a časovač, který pravidelně mění na displeji název stanice a radiotext. Hlavní smyčka programu pak zpracovává data v RDS, přepisuje informace na displeji a mění nastavení přijímače podle vstupu uživatele.
 
 ## Dokumentace
 Hlavní dokumentace projektu je generována za pomocí nástroje Sphinx. Dokumentace pokrývá všechny hlavní ovladače hardware a hlavní soubor main.py. Zdrojové kódy nástroje Sphinx se nachází v adresáři `docs/` (`index.rst`, `conf.py`).
@@ -132,16 +142,6 @@ Hlavní dokumentace projektu je generována za pomocí nástroje Sphinx. Dokumen
 | FM tuner | Si4703 | 1 | [Odkaz na datasheet](https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/Si4703_datasheet.pdf) |
 | LCD displej | Displej z Nokia 5110 | 1 | [Odkaz na datasheet řadiče PCD8544](https://cdn.sparkfun.com/assets/b/1/b/e/f/Nokia5110.pdf) |
 
-
-## Základní popis fungování
-Rozhlasový přijímač je vybaven LCD displejem a ovládá se pomocí rotačního enkodéru. Stiskem enkodéru je možné přepínat mezi dvěma režimy. Prvním z nich je regulace hlasitosti, druhým změna frekvence (s krokem 0,1 MHz). Na displeji se zobrazuje od shora dolů:
-- hlasitost
-- frekvence (MHz)
-- doplňkové informace (RDS) – střídavě název stanice a radiotext
-
-Audio výstup přijímače je řešen pomocí konektoru Jack 3,5 mm, přičemž kabel připojeného zařízení slouží současně jako anténa. K napájení celého zařízení slouží micro USB B kabel připojený do Raspberry Pi Pico, ze kterého jsou následně napájeny i ostatní moduly.
-
-Hlavní soubor skriptu (main.py) na začátku běhu inicializuje drivery FM přijímače a displeje. Poté se nastaví přerušení pro rotační enkodér a časovač, který pravidelně mění na displeji název stanice a radiotext. Hlavní smyčka programu pak zpracovává data v RDS, přepisuje informace na displeji a mění nastavení přijímače podle vstupu uživatele.
 
 
 ## Použité knihovny
