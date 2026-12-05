@@ -150,11 +150,12 @@ Hlavní soubor skriptu (main.py) na začátku běhu inicializuje drivery FM při
 | machine | [Odkaz](https://docs.micropython.org/en/latest/library/machine.html) |
 | time | [Odkaz](https://docs.micropython.org/en/latest/library/time.html) |
 | framebuf | [Odkaz](https://docs.micropython.org/en/latest/library/framebuf.html) |
+| struct | [Odkaz](https://docs.micropython.org/en/latest/library/struct.html) |
 
 
 ## Použité zdroje
 | Odkaz |
 |:-----:|
 | [Arduino Rotary Encoder User Manual](https://cdn.shopify.com/s/files/1/0672/9409/files/ky-040-rotary-encoder-datasheet-and-tutorial.pdf) |
-| [Claude (AI)](https://claude.ai/) |
 | [Raspberry Pi Pico Pinout](https://pico.pinout.xyz/) |
+| [Claude (AI)](https://claude.ai/) |
