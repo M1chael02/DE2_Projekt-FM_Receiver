@@ -42,8 +42,8 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Obsah
 - [Blokové schéma](#Blokové-schéma)
-- [Schéma](#Schéma)
-- [Flowchart](#Flowchart)
+- [Schéma zapojení](#Schéma-zapojení)
+- [Flowchart programu](#Flowchart-programu)
 - [Dokumentace](#Dokumentace)
 - [I/O sekce](#IO-sekce)
 - [Hardware](#Hardware)
@@ -54,10 +54,10 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ## Blokové schéma
 ![Image of diagram](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/blok_FM.png)
 
-## Schéma
+## Schéma zapojení
 ![Image of schematic](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/schematic.png)
 
-## Flowchart
+## Flowchart programu
 ![Image of flowchart](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/chodProgramu.jpg)
 
 ## Dokumentace
