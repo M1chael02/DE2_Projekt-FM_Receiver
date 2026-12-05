@@ -10,7 +10,7 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 - Denis Kaňovský - Integrace rotačního enkodéru
 
 ## Poster
-[Image of poster](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/Poster/poster.png)
+![Image of poster](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/Poster/poster.png)
 
 ## Struktura repozitáře
 ```
