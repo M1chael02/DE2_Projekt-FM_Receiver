@@ -1,11 +1,15 @@
-# Si4703 FM receiver with RDS - Raspberry Pi Pico W, MicroPython
-#
-#   import fm_receiver as fm
-#   fm.set_freq(95.1)       # MHz
-#   fm.set_volume(8)        # 0-15
-#   fm.get_signal()         # (rssi, True if a station is tuned)
-#   fm.update_rds()         # call often (at least every ~40 ms)
-#   fm.get_rds()            # {"ps": ..., "rt": ..., "artist": ..., ...}
+"""Si4703 FM radio receiver driver with RDS and RT+ support for Raspberry Pi Pico W.
+
+Example::
+
+    import fm_receiver as fm
+
+    fm.set_freq(95.1)       # MHz
+    fm.set_volume(8)        # 0-15
+    fm.get_signal()         # (rssi, True if a station is tuned)
+    fm.update_rds()         # call often (at least every ~40 ms)
+    data = fm.get_rds()     # {"ps": ..., "rt": ..., "artist": ..., ...}
+"""
 
 from machine import Pin, I2C
 from struct import pack, unpack
@@ -65,19 +69,23 @@ def _read():
     r = list(unpack(">16H", _i2c.readfrom(_ADDR, 32)))
     return r[6:] + r[:6]          # chip sends 0x0A first, wraps to 0x00
 
+
 def _read_head(n):
     """Read only the first n registers the chip sends (0x0A, 0x0B, ...)."""
     return unpack(">%dH" % n, _i2c.readfrom(_ADDR, 2 * n))
 
+
 def _write(r):
     """Write registers 0x02..0x07 (the chip always starts writing at 0x02)."""
     _i2c.writeto(_ADDR, pack(">6H", *r[2:8]))
+
 
 def _modify(reg, mask, value):
     """Read-modify-write: replace the bits of mask in register reg by value."""
     r = _read()
     r[reg] = (r[reg] & ~mask) | value
     _write(r)
+
 
 def _wait_stc(want_set, timeout_ms):
     """Wait until the STC flag equals want_set."""
@@ -86,6 +94,7 @@ def _wait_stc(want_set, timeout_ms):
         if ticks_diff(ticks_ms(), t0) > timeout_ms:
             raise OSError("Si4703: timeout waiting for STC")
         sleep_ms(5)
+
 
 def _reset_into_i2c():
     """SDIO low while RST rises (with SEN high) selects 2-wire mode."""
@@ -97,13 +106,21 @@ def _reset_into_i2c():
     sleep_ms(10)
     _i2c = I2C(I2C_ID, sda=Pin(PIN_SDA), scl=Pin(PIN_SCL), freq=100000)
 
+
 def _chan_to_freq(chan):
     return round(_LO + (chan & 0x03FF) * _STEP, 1)
 
 
 # --- Control ---
 def init():
-    """(Re)initialise the chip. Called automatically on import."""
+    """Initialize or reset the Si4703 FM tuner over I2C.
+
+    Configures 2-wire I2C mode, verifies the chip ID, starts the crystal
+    oscillator, enables RDS (verbose mode) with 50 us European de-emphasis, and
+    sets initial volume. Called automatically when imported on hardware.
+
+    :raises OSError: If the Si4703 is not detected on the I2C bus or returns an unexpected chip ID.
+    """
     _reset_into_i2c()
     if _ADDR not in _i2c.scan():
         raise OSError("Si4703 not found on I2C (check wiring, SEN high)")
@@ -123,11 +140,24 @@ def init():
     sleep_ms(110)
     _rds.reset()
 
+
 def power_down():
+    """Put the Si4703 receiver into low-power shutdown mode."""
     _modify(0x02, 0xFFFF, _DISABLE | _ENABLE)   # both bits set = power down
 
+
 def set_freq(mhz, timeout_ms=2000):
-    """Tune to a frequency in MHz. Returns the frequency actually tuned."""
+    """Tune the receiver to a specific FM frequency and reset the RDS decoder.
+
+    :param mhz: Target frequency in MHz (must be within ``87.5`` to ``108.0`` MHz).
+    :type mhz: float
+    :param timeout_ms: Maximum time in milliseconds to wait for tuning completion.
+    :type timeout_ms: int
+    :return: Actual tuned frequency in MHz read back from the chip.
+    :rtype: float
+    :raises ValueError: If ``mhz`` is outside the supported FM band.
+    :raises OSError: If tuning times out waiting for the STC flag.
+    """
     if not _LO <= mhz <= _HI:
         raise ValueError("%.1f MHz outside %.1f-%.1f" % (mhz, _LO, _HI))
     r = _read()
@@ -142,30 +172,73 @@ def set_freq(mhz, timeout_ms=2000):
     _rds.reset()
     return get_freq()
 
+
 def get_freq():
+    """Read the currently tuned FM frequency from the chip.
+
+    :return: Current frequency in MHz.
+    :rtype: float
+    """
     return _chan_to_freq(_read_head(2)[1])   # READCHAN
 
+
 def get_signal():
-    """(rssi, station) of the tuned channel. station = RSSI at least
-    SEEK_RSSI_THRESHOLD and the AFC not railed (railed = no valid channel)."""
+    """Read the signal quality of the tuned channel and decide whether it is a station.
+
+    A station is reported if the RSSI is at least ``SEEK_RSSI_THRESHOLD`` and
+    the AFC is not railed (a railed AFC means no valid channel).
+
+    :return: Tuple ``(rssi, station)`` with the signal strength and whether a station is tuned.
+    :rtype: tuple[int, bool]
+    """
     s = _read_head(1)[0]
     rssi = s & 0xFF
     return rssi, rssi >= SEEK_RSSI_THRESHOLD and not s & _AFCRL
 
+
 def set_volume(vol):
-    """0..15"""
+    """Set the audio output volume level.
+
+    :param vol: Volume level clamped to the range ``0`` (minimum) to ``15`` (maximum).
+    :type vol: int
+    """
     _modify(0x05, 0x000F, max(0, min(15, int(vol))))
 
+
 def get_volume():
+    """Read the current volume setting from the chip.
+
+    :return: Current volume level (``0``–``15``).
+    :rtype: int
+    """
     return _read()[0x05] & 0xF
 
+
 def mute(state=True):
+    """Mute or unmute the audio output.
+
+    :param state: ``True`` to mute audio, ``False`` to unmute.
+    :type state: bool
+    """
     _modify(0x02, _DMUTE, 0 if state else _DMUTE)
 
+
 def set_mono(state=True):
+    """Force mono reception or allow automatic stereo decoding.
+
+    :param state: ``True`` to force mono output, ``False`` for stereo.
+    :type state: bool
+    """
     _modify(0x02, _MONO, _MONO if state else 0)
 
+
 def get_status():
+    """Retrieve a snapshot of the receiver's current operational status.
+
+    :return: Dictionary containing ``freq`` (float), ``rssi`` (int),
+             ``stereo`` (bool), ``rds_sync`` (bool), and ``volume`` (int).
+    :rtype: dict
+    """
     r = _read()
     s = r[0x0A]
     return {
@@ -176,8 +249,15 @@ def get_status():
         "volume": r[0x05] & 0xF,
     }
 
+
 def scan_band(min_rssi=15):
-    """Tune across the whole band; returns [(freq, rssi), ...] above min_rssi."""
+    """Sweep the entire FM band (87.5–108.0 MHz) and list strong stations.
+
+    :param min_rssi: Minimum signal strength (RSSI) threshold to include a frequency.
+    :type min_rssi: int
+    :return: List of ``(freq, rssi)`` tuples for stations meeting the threshold.
+    :rtype: list[tuple[float, int]]
+    """
     found = []
     n = int(round((_HI - _LO) / _STEP))
     for i in range(n + 1):
@@ -201,11 +281,13 @@ _PLAIN = ("aaeeiioouuNCSb!I"    # 0x80  á à é è í ì ó ò ú ù Ñ Ç Ş �
           "AAAOyYOOTNRCSZTd"    # 0xE0  Ã Å Æ Œ ŷ Ý Õ Ø Þ Ŋ Ŕ Ć Ś Ź Ŧ ð
           "aaaowyootnrcszt ")   # 0xF0  ã å æ œ ŵ ý õ ø þ ŋ ŕ ć ś ź ŧ
 
+
 def _ch(code):
     """RDS character -> ASCII; CR (end of RadioText) is kept, other control codes -> space."""
     if code >= 0x80:
         return _PLAIN[code - 0x80]
     return chr(code) if 0x20 <= code < 0x7F or code == 0x0D else " "
+
 
 def _chars(word):
     """The two characters of a 16-bit RDS block."""
@@ -347,8 +429,18 @@ _rds = _RdsDecoder()
 
 
 def update_rds():
-    """Poll the chip once. Call at least every ~40 ms.
-    Returns True if a new, acceptable RDS group was decoded."""
+    """Poll the chip once for a new RDS data group.
+
+    Should be called frequently in the main loop (at least every ~40 ms) to avoid
+    missing incoming RDS groups. Nothing is decoded while RDS is not in sync,
+    and a group that repeats the previous one is ignored (the chip keeps
+    reporting a group for ~40 ms). Groups with an erroneous block B are
+    discarded; blocks A, C and D with more than ``MAX_RDS_BLOCK_ERRORS`` errors
+    are skipped individually.
+
+    :return: ``True`` if a new, acceptable RDS group was decoded, ``False`` otherwise.
+    :rtype: bool
+    """
     s, rb, a, b, c, d = _read_head(6)   # registers 0x0A..0x0F only
     if (s & (_RDSR | _RDSS)) != (_RDSR | _RDSS):
         return False                    # no new group, or RDS not in sync
@@ -364,21 +456,35 @@ def update_rds():
               d if (rb >> 10) & 3 <= ok else None)      # BLERD
     return True
 
+
 def listen(ms=5000, interval_ms=20):
-    """Blocking helper: poll RDS for ms milliseconds."""
+    """Block and poll RDS data continuously for a given duration.
+
+    :param ms: Total listening duration in milliseconds.
+    :type ms: int
+    :param interval_ms: Polling interval between register reads in milliseconds.
+    :type interval_ms: int
+    """
     end = ticks_add(ticks_ms(), ms)
     while ticks_diff(end, ticks_ms()) > 0:
         update_rds()
         sleep_ms(interval_ms)
 
-def get_rds():
-    """Return what has been decoded so far.
 
-    ps             station name (up to 8 chars), "" until received complete
-    rt             RadioText (up to 64 chars), "" until received complete
-    artist, title  from RT+ tags if the station sends them ("rt+"),
-                   otherwise guessed from an "Artist - Title" RadioText ("rt"),
-                   otherwise None
+def get_rds():
+    """Return the currently decoded RDS metadata.
+
+    The station name and RadioText are only reported once received complete;
+    until then they are empty strings (or the previous text). Extracts
+    ``artist`` and ``title`` from RT+ tags if broadcast by the station
+    (``source="rt+"``), or falls back to splitting RadioText on ``" - "``
+    (``source="rt"``).
+
+    :return: Dictionary with keys ``pi`` (str or None), ``ps`` (station name, up to 8 chars),
+             ``rt`` (RadioText, up to 64 chars), ``artist`` (str or None),
+             ``title`` (str or None), ``source`` (``"rt+"``, ``"rt"``, or None),
+             and ``pty`` (int or None).
+    :rtype: dict
     """
     rt = _rds.rt
     artist = _rds.tag(_CT_ARTIST)
@@ -398,4 +504,7 @@ def get_rds():
     }
 
 
-init()
+# Skip automatic hardware initialization when imported by Sphinx on a PC
+import sys
+if "sphinx" not in sys.modules:
+    init()
