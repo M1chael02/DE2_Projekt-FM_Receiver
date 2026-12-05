@@ -1,6 +1,9 @@
 # DE2_Projekt-FM_Receiver
 Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující na velmi krátkých vlnách (VKV). Je přeladitelný v celém pásmu CCIR (západní norma) 87,5 MHz až 108 MHz. Disponuje systémem doplňkových informací RDS (Radio Data System). K řízení je použitý mikrokontrolér Raspberry Pi Pico.
 
+## Odkaz na dokumentaci
+[Sphinx dokumentace](https://m1chael02.github.io/DE2_Projekt-FM_Receiver/)
+
 ## Členové týmu
 - Marek Hostášek - SPI Displej 
 - Michael Jurča - FM Tuner
@@ -9,12 +12,23 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ## Struktura repozitáře
 ```
 .
+├── docs
+│   ├── conf.py
+│   ├── index.rst
+│   ├── make.bat
+│   ├── Makefile
+│   ├── requirements.txt
+│   └── _static
 ├── images
 │   ├── blok_FM.png
+│   ├── chodProgramu.jpg
 │   └── schematic.png
-├── Production
-│   └── main.py
 ├── README.md
+├── src
+│   ├── display.py
+│   ├── enkoder.py
+│   ├── fm_receiver.py
+│   └── main.py
 └── Testing
     ├── Display
     │   ├── display.py
@@ -29,6 +43,7 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ## Obsah
 - [Blokové schéma](#Blokové-schéma)
 - [Schéma](#Schéma)
+- [Flowchart](#Flowchart)
 - [Dokumentace](#Dokumentace)
 - [I/O sekce](#IO-sekce)
 - [Hardware](#Hardware)
@@ -41,6 +56,9 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 
 ## Schéma
 ![Image of schematic](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/schematic.png)
+
+## Flowchart
+![Image of flowchart](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/chodProgramu.jpg)
 
 ## Dokumentace
 Hlavní dokumentace projektu je generována za pomocí nástroje Sphinx. Dokumentace pokrývá všechny hlavní ovladače hardware a hlavní soubor main.py. Zdrojové kódy nástroje Sphinx se nachází v adresáři `docs/` (`index.rst`, `conf.py`).
