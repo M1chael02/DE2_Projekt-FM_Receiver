@@ -12,35 +12,47 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ## Poster
 ![Image of poster](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/Poster/poster.png)
 
+## Obrázek finálního zapojení
+![Image of final product](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/produkt.jpg)
+
+## Video ukázka
+
+
 ## Struktura repozitáře
 ```
 .
 ├── docs
-│   ├── conf.py
-│   ├── index.rst
-│   ├── make.bat
-│   ├── Makefile
-│   ├── requirements.txt
-│   └── _static
+│   ├── conf.py
+│   ├── index.rst
+│   ├── make.bat
+│   ├── Makefile
+│   ├── requirements.txt
+│   └── _static
 ├── images
-│   ├── blok_FM.png
-│   ├── chodProgramu.jpg
-│   └── schematic.png
+│   ├── blok_FM.png
+│   ├── chodProgramu.jpg
+│   ├── Poster
+│   │   ├── poster.pdf
+│   │   ├── poster.png
+│   │   └── poster.xcf
+│   ├── produkt.jpg
+│   └── schematic.png
 ├── README.md
 ├── src
-│   ├── display.py
-│   ├── enkoder.py
-│   ├── fm_receiver.py
-│   └── main.py
+│   ├── display.py
+│   ├── enkoder.py
+│   ├── fm_receiver.py
+│   └── main.py
 └── Testing
     ├── Display
-    │   ├── display.py
-    │   └── main.py
+    │   ├── display.py
+    │   └── main.py
     ├── Encoder
-    │   └── test_enkoder.py
+    │   └── test_enkoder.py
     └── FM_Receiver
         ├── fm_receiver.py
         └── main.py
+
 ```
 
 ## Obsah
