@@ -16,7 +16,7 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 ![Image of final product](images/produkt.jpg)
 
 ## Video ukázka
-
+[![Video](https://youtu.be/SNo6H9wL_L8)]
 
 ## Struktura repozitáře
 ```
