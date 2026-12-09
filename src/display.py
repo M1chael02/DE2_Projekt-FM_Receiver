@@ -69,7 +69,7 @@ class LCD(framebuf.FrameBuffer):
         rst(1)
         # extended commands, contrast, temperature coefficient, bias 1:48,
         # basic commands, normal display
-        self.send(0, bytes((0x21, 0x80 | CONTRAST, 0x04, 0x14, 0x20, 0x0C)))
+        self.send(0, bytes((0x21, 0xBF | CONTRAST, 0x04, 0x14, 0x20, 0x0C)))
 
     def send(self, data_mode, data):
         """Send bytes to the display controller.
