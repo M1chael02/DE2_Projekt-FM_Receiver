@@ -21,7 +21,7 @@ PIN_SCL = 19
 PIN_RST = 6
 I2C_ID = 1
 INITIAL_VOLUME = 8
-SEEK_RSSI_THRESHOLD = 0x19  # weakest station (chip seek and get_signal)
+SEEK_RSSI_THRESHOLD = 0x1D  # weakest station (chip seek and get_signal)
 MAX_RDS_BLOCK_ERRORS = 1    # per block: 0 = none, 1 = 1-2 corrected, 2 = 3-5 corrected
 
 # --- Chip constants ---
