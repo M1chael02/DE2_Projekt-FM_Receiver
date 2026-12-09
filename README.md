@@ -10,10 +10,10 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 - Denis Kaňovský - Integrace rotačního enkodéru
 
 ## Poster
-![Image of poster](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/Poster/poster.png)
+![Image of poster](images/Poster/poster.png)
 
 ## Obrázek finálního zapojení
-![Image of final product](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/produkt.jpg)
+![Image of final product](images/produkt.jpg)
 
 ## Video ukázka
 
@@ -67,13 +67,13 @@ Jedná se o frekvenčně modulovaný (FM) rozhlasový přijímač, pracující n
 - [Použité zdroje](#Použité-zdroje)
 
 ## Blokové schéma
-![Image of diagram](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/blok_FM.png)
+![Image of diagram](images/blok_FM.png)
 
 ## Schéma zapojení
-![Image of schematic](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/schematic.png)
+![Image of schematic](images/schematic.png)
 
 ## Flowchart programu
-![Image of flowchart](https://github.com/M1chael02/DE2_Projekt-FM_Receiver/blob/main/images/chodProgramu.jpg)
+![Image of flowchart](images/chodProgramu.jpg)
 
 ## Základní popis fungování
 Rozhlasový přijímač je vybaven LCD displejem a ovládá se pomocí rotačního enkodéru. Stiskem enkodéru je možné přepínat mezi dvěma režimy. Prvním z nich je regulace hlasitosti, druhým změna frekvence (s krokem 0,1 MHz). Na displeji se zobrazuje od shora dolů:
